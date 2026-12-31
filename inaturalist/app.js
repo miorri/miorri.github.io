@@ -451,38 +451,63 @@ function endPhotoPan(suppressClick = false) {
 }
 
 function beginPhotoPan(event) {
-  // A fresh press must never inherit suppression from the previous drag.
   panClick = null;
   const stage = $('full-size-photo').closest('.photo-viewer-stage');
-  if (!$('photo-viewer').open || !stage.classList.contains('is-zoomed') || $('full-size-photo').hidden ||
-    (event.pointerType !== 'mouse' && event.pointerType !== 'pen') || event.button !== 0 || event.isPrimary === false) return;
+
+  if (!$('photo-viewer').open || $('full-size-photo').hidden ||
+    (event.pointerType !== 'mouse' && event.pointerType !== 'pen') ||
+    event.button !== 0 || event.isPrimary === false) return;
+
   if (photoPan) return;
+
   photoPan = {
-    pointerId: event.pointerId, x: event.clientX, y: event.clientY,
-    left: stage.scrollLeft, top: stage.scrollTop, moved: false, captured: false,
+    pointerId: event.pointerId,
+    x: event.clientX,
+    y: event.clientY,
+    left: stage.scrollLeft,
+    top: stage.scrollTop,
+    moved: false,
+    captured: false,
   };
 }
 
 function movePhotoPan(event) {
   if (!photoPan || event.pointerId !== photoPan.pointerId) return;
+
   const stage = $('full-size-photo').closest('.photo-viewer-stage');
-  if (!$('photo-viewer').open || !stage.classList.contains('is-zoomed') || event.buttons === 0) {
+
+  if (!$('photo-viewer').open || event.buttons === 0) {
     endPhotoPan(true);
     return;
   }
+
   const dx = event.clientX - photoPan.x;
   const dy = event.clientY - photoPan.y;
+
   if (!photoPan.moved) {
     if (Math.hypot(dx, dy) < 5) return;
+
     photoPan.moved = true;
     stage.classList.add('is-panning');
-    // Capturing only after movement preserves a normal click's image target.
-    try { stage.setPointerCapture(event.pointerId); photoPan.captured = true; }
-    catch { /* Document listeners still track the drag if capture is unavailable. */ }
+
+    try {
+      stage.setPointerCapture(event.pointerId);
+      photoPan.captured = true;
+    } catch {
+      // Document listeners continue tracking without pointer capture.
+    }
   }
+
   event.preventDefault();
-  stage.scrollLeft = Math.max(0, Math.min(stage.scrollWidth - stage.clientWidth, photoPan.left - dx));
-  stage.scrollTop = Math.max(0, Math.min(stage.scrollHeight - stage.clientHeight, photoPan.top - dy));
+
+  stage.scrollLeft = Math.max(
+    0,
+    Math.min(stage.scrollWidth - stage.clientWidth, photoPan.left - dx)
+  );
+  stage.scrollTop = Math.max(
+    0,
+    Math.min(stage.scrollHeight - stage.clientHeight, photoPan.top - dy)
+  );
 }
 
 function finishPhotoPan(event) {

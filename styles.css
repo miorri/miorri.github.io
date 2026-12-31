@@ -8,6 +8,20 @@ body {
     overflow: hidden;
 }
 
+.practice-link {
+    position: fixed;
+    bottom: 28px;
+    z-index: 1;
+    color: #fff;
+    font: 16px system-ui, sans-serif;
+    text-underline-offset: 5px;
+}
+
+.practice-link:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 6px;
+}
+
 .scene {
     width: 200px;
     height: 200px;

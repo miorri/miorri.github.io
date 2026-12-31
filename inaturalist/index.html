@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#214c3c">
+  <meta name="description" content="Practise identifying creatures with Research Grade iNaturalist photos. Choose your comparison, build a correct-answer streak, and track your progress.">
+  <title>Field practice · iNaturalist ID trainer</title>
+  <link rel="stylesheet" href="trainer.css">
+  <script defer src="core.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to practice</a>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="home-link" href="../index.html"><span aria-hidden="true">←</span> miorri</a>
+      <span class="header-note">Observe. Compare. Learn.</span>
+    </header>
+
+    <div class="intro">
+      <div class="intro-copy">
+        <p class="eyebrow">iNaturalist ID trainer</p>
+        <h1>Field practice<span class="title-dot">.</span></h1>
+        <p class="intro-description">Learn the details that tell creatures apart.<br class="desktop-break"> One photograph. Your best guess. A longer streak.</p>
+      </div>
+      <div class="field-mark" aria-hidden="true">
+        <svg viewBox="0 0 140 140" fill="none">
+          <circle cx="70" cy="70" r="60" stroke="currentColor" stroke-width="1" stroke-dasharray="2 6"/>
+          <path d="M69 111V39M69 91C43 93 35 76 31 58C56 56 68 68 69 91ZM70 72C94 75 108 57 109 39C85 37 72 48 70 72ZM69 53C55 48 50 34 54 22C69 28 75 40 69 53Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M42 68L68 89M98 49L72 71" stroke="currentColor" stroke-width="1"/>
+        </svg>
+      </div>
+    </div>
+
+    <noscript><p class="notice">JavaScript is required to search iNaturalist and run the trainer. Enable JavaScript, then reload this page.</p></noscript>
+
+    <main id="main" class="app-layout">
+      <div class="practice-column">
+        <section id="setup-panel" class="panel setup-panel" aria-labelledby="setup-title">
+          <div class="section-heading">
+            <span class="step-number" aria-hidden="true">01</span>
+            <div><p class="eyebrow">Make a comparison</p><h2 id="setup-title">Choose your creatures</h2></div>
+          </div>
+          <p class="section-description">Select two or more creatures you want to tell apart.</p>
+
+          <form id="search-form" class="search-form" role="search">
+            <label for="taxon-search">Common or scientific name</label>
+            <div class="search-controls">
+              <input id="taxon-search" name="taxon" type="search" placeholder="e.g. Mallard or Anas platyrhynchos" minlength="2" required autocomplete="off" spellcheck="false" aria-describedby="search-status">
+              <button id="search-button" type="submit" class="button button-dark">Search</button>
+            </div>
+          </form>
+          <p id="search-status" class="status-text" role="status">Search iNaturalist to find a creature.</p>
+          <div id="search-results" class="search-results" aria-label="Search results"></div>
+
+          <div class="selection-area">
+            <h3>Your comparison</h3>
+            <ul id="selected-taxa" class="selected-taxa" aria-label="Selected creatures"></ul>
+          </div>
+          <button id="start-game" type="button" class="button button-primary button-wide" disabled>Start practising <span aria-hidden="true">→</span></button>
+
+          <div class="how-it-works">
+            <h3>Build a streak</h3>
+            <p>Each correct guess earns one point. A mistake ends your streak and saves it if it beats your best for this comparison. Continue to start a new streak; your session totals keep counting.</p>
+            <p class="subtle">Photos come from Research Grade observations: community-agreed IDs that can still contain mistakes. Some creatures may have too few eligible photos.</p>
+          </div>
+        </section>
+
+        <section id="game-panel" class="panel game-panel" aria-labelledby="game-title" hidden>
+          <div class="game-heading">
+            <div><p class="eyebrow">Look closely</p><h2 id="game-title">Who’s in the photograph?</h2></div>
+            <button id="change-taxa" type="button" class="button button-quiet">Change creatures</button>
+          </div>
+          <div class="score-strip">
+            <div><span class="score-label">Current streak</span><strong id="streak-count">0</strong></div>
+            <div><span class="score-label">Local best · this comparison</span><strong id="best-count">0</strong></div>
+          </div>
+          <p id="game-status" class="status-text game-status" role="status">Loading a photograph…</p>
+
+          <figure id="photo-frame" class="photo-frame">
+            <div class="photo-stage">
+              <div id="photo-placeholder" class="photo-placeholder">Preparing your next observation…</div>
+              <button id="expand-photo" class="expand-photo" type="button" aria-haspopup="dialog" aria-controls="photo-viewer" aria-label="View full-size photograph" disabled hidden>
+                <img id="quiz-photo" alt="Observation to identify" decoding="async" referrerpolicy="no-referrer" hidden>
+                <span class="expand-photo-hint" aria-hidden="true">Click to enlarge</span>
+              </button>
+            </div>
+            <figcaption id="photo-credit" class="photo-credit"></figcaption>
+          </figure>
+
+          <div id="answer-buttons" class="answer-buttons" role="group" aria-label="Choose the creature shown"></div>
+
+          <section id="feedback" class="feedback" aria-labelledby="feedback-title" aria-live="polite" aria-atomic="true" hidden>
+            <div class="feedback-copy"><h3 id="feedback-title"></h3><p id="feedback-detail"></p></div>
+            <a id="observation-link" class="text-link" href="https://www.inaturalist.org" target="_blank" rel="noopener noreferrer">View observation <span aria-hidden="true">↗</span></a>
+            <button id="next-photo" type="button" class="button button-primary" hidden>Next photograph <span aria-hidden="true">→</span></button>
+          </section>
+          <div class="skip-row"><button id="skip-photo" type="button" class="button button-quiet" aria-describedby="skip-status">Skip photograph</button><span id="skip-status">Skips are unscored. Guess before skipping again.</span></div>
+        </section>
+
+        <p class="privacy-note"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M10 2L16 5V10C16 14 10 18 10 18S4 14 4 10V5L10 2Z" stroke="currentColor" stroke-width="1.5"/><path d="M7 10L9 12L13 8" stroke="currentColor" stroke-width="1.5"/></svg>Practice only. No login required, and no identifications are submitted to iNaturalist.</p>
+      </div>
+
+      <aside class="progress-column" aria-label="Your progress">
+        <section class="panel stats-panel" aria-labelledby="stats-title">
+          <div class="aside-heading"><p class="eyebrow">Every guess counts</p><h2 id="stats-title">This session</h2></div>
+          <div class="chart-summary">
+            <div id="stats-chart" class="stats-chart" role="img" aria-label="No guesses yet"><div class="chart-center"><strong id="accuracy">0%</strong><span>accuracy</span></div></div>
+            <div class="chart-legend">
+              <div class="legend-row"><span class="legend-dot correct-dot"></span><span>Correct</span><strong id="total-correct">0</strong></div>
+              <div class="legend-row"><span class="legend-dot wrong-dot"></span><span>Incorrect</span><strong id="total-wrong">0</strong></div>
+              <div class="session-best"><span>Best streak</span><strong id="session-best">0</strong></div>
+            </div>
+          </div>
+          <div id="taxon-stats" class="taxon-stats"></div>
+          <p class="panel-footnote">Session totals continue across comparisons and reset when you reload. Changing creatures ends your current streak.</p>
+        </section>
+
+        <section class="panel scoreboard-panel" aria-labelledby="scoreboard-title">
+          <div class="aside-heading"><p class="eyebrow">A personal record</p><h2 id="scoreboard-title">High scores</h2></div>
+          <p class="section-description">Your record-breaking streaks for the same selected creatures, saved on this browser.</p>
+          <ol id="high-scores" class="high-scores" aria-label="Record-breaking streaks"></ol>
+          <p id="scoreboard-empty" class="scoreboard-empty">Your first streak starts here.</p>
+          <p id="storage-status" class="panel-footnote" role="status">High scores stay on this browser.</p>
+          <div class="reset-scores-area">
+            <button id="reset-scores" class="button button-quiet" type="button" aria-describedby="reset-description">Reset all scores</button>
+            <p id="reset-description" class="panel-footnote">Clears this trainer’s saved scores for every comparison and current session stats.</p>
+            <p id="reset-status" class="status-text" role="status"></p>
+          </div>
+        </section>
+        <div class="field-note"><span class="field-note-label">A field note</span><p>Shape, markings, proportions. Try looking for one detail that rules out the other choices.</p></div>
+      </aside>
+    </main>
+
+    <footer class="site-footer"><p>Photographs and observation data from <a href="https://www.inaturalist.org" target="_blank" rel="noopener noreferrer">iNaturalist</a>. Photo credits accompany each image.</p><a href="https://www.inaturalist.org/pages/developers" target="_blank" rel="noopener noreferrer">About the iNaturalist API <span aria-hidden="true">↗</span></a></footer>
+  </div>
+  <dialog id="photo-viewer" class="photo-viewer" aria-labelledby="photo-viewer-title" aria-describedby="photo-viewer-instructions">
+    <header class="photo-viewer-header">
+      <h2 id="photo-viewer-title">Full-size photograph</h2>
+      <button id="close-photo-viewer" class="button button-quiet" type="button" autofocus>Close <span aria-hidden="true">×</span></button>
+    </header>
+    <p id="photo-viewer-status" class="photo-viewer-status" role="status"></p>
+    <div class="photo-viewer-stage">
+      <img id="full-size-photo" alt="Observation to identify" referrerpolicy="no-referrer" tabindex="0" role="button" aria-label="Toggle between fitted and original photograph size" draggable="false">
+    </div>
+    <div id="full-size-credit" class="photo-credit"></div>
+    <p id="photo-viewer-instructions" class="photo-viewer-instructions">Close this view to choose your answer. Click the photo to zoom in or out. When zoomed in, click and drag to move around.</p>
+  </dialog>
+</body>
+</html>
